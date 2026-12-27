@@ -1,0 +1,32 @@
+name: b2b_churn
+version: "1.0.0"
+config-version: 2
+
+profile: b2b_churn
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Parameterized snapshot & label window variables (mirrors configs/base.yaml).
+vars:
+  snapshot_start: "2024-03-01"
+  snapshot_end: "2025-09-01"
+  horizon_days: 90
+  min_history_days_for_usage_ratio: 91
+
+models:
+  b2b_churn:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: marts

@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B2B Churn &amp; Retention Analytics — Dashboard</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --border: #dfe5ee;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --high: #b91c1c;
+      --high-bg: #fef2f2;
+      --med: #b45309;
+      --med-bg: #fffbeb;
+      --low: #047857;
+      --low-bg: #ecfdf5;
+      --warn-border: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-text: #78350f;
+      --radius: 10px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .num { font-variant-numeric: tabular-nums; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px 0;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+    }
+    .pill.accent {
+      border-color: #bfdbfe;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    nav.tabs {
+      display: flex;
+      gap: 6px;
+      max-width: 1320px;
+      margin: 14px auto 0;
+      overflow-x: auto;
+    }
+    nav.tabs button {
+      border: none;
+      background: transparent;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+    nav.tabs button:hover { color: var(--text); }
+    nav.tabs button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    main {
+      max-width: 1320px;
+      margin: 22px auto 40px;
+      padding: 0 28px;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 12px;
+    }
+    .banner {
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .banner strong { color: #451a03; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 155px 1fr 110px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 9px;
+      font-size: 12.5px;
+    }
+    .bar-track {
+      height: 12px;
+      background: #edf2f7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .bar-fill.high { background: var(--high); }
+    .bar-fill.med { background: var(--med); }
+    .bar-fill.low { background: var(--low); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .controls input, .controls select {
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 13px;
+      color: var(--text);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 12px;
+      position: sticky;
+      top: 0;
+    }
+    tr.data-row { cursor: pointer; }
+    tr.data-row:hover { background: #f8fafc; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge.High { background: var(--high-bg); color: var(--high); }
+    .badge.Medium { background: var(--med-bg); color: var(--med); }
+    .badge.Low { background: var(--low-bg); color: var(--low); }
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .drawer {
+      margin-top: 14px;
+      display: none;
+    }
+    .drawer.open { display: block; }
+    footer {
+      max-width: 1320px;
+      margin: 0 auto 28px;
+      padding: 14px 28px 0;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--subtle);
+    }
+    svg.chart {
+      width: 100%;
+      height: 260px;
+      display: block;
+    }
+    @media (max-width: 720px) {
+      header, main, footer { padding-left: 16px; padding-right: 16px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div>
+        <h1>B2B Churn &amp; Retention Analytics</h1>
+        <div class="subtitle">
+          Interactive mirror of <code>dashboard/POWER_BI_SPEC.md</code> · Source:
+          <code>serving.v_latest_account_scores</code>
+        </div>
+      </div>
+      <div class="meta-pills">
+        <span class="pill accent" id="pill-model">Model: —</span>
+        <span class="pill" id="pill-snap">Snapshot: —</span>
+        <span class="pill num" id="pill-count">Accounts: —</span>
+        <span class="pill">Synthetic Data</span>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="active" data-tab="overview">1. Portfolio Overview</button>
+      <button data-tab="ranked">2. Ranked Account List</button>
+      <button data-tab="drivers">3. Model Score Drivers</button>
+      <button data-tab="roi">4. ROI Simulator</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- PAGE 1: PORTFOLIO OVERVIEW -->
+    <section id="page-overview" class="page active">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Active Scored Accounts</div>
+          <div class="kpi-value num" id="kpi-total">—</div>
+          <div class="kpi-sub">Read directly from serving view</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">High Risk Accounts</div>
+          <div class="kpi-value num" id="kpi-high">—</div>
+          <div class="kpi-sub" id="kpi-high-pct">— of portfolio</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Expected ARR at Risk (Next 90 Days)</div>
+          <div class="kpi-value num" id="kpi-arr-risk">—</div>
+          <div class="kpi-sub">Sum of P(churn) &times; ARR over next 90 days</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Top-200 Net Expected Value</div>
+          <div class="kpi-value num" id="kpi-top200-ev">—</div>
+          <div class="kpi-sub">25% save rate assumption · ₹10k cost · likely overstated</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>ARR at Risk by Risk Tier</h2>
+          <div id="chart-tier"></div>
+        </div>
+        <div class="card">
+          <h2>ARR at Risk by Company Size</h2>
+          <div id="chart-size"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>ARR at Risk by Industry</h2>
+        <div id="chart-industry"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: RANKED ACCOUNT LIST -->
+    <section id="page-ranked" class="page">
+      <div class="controls">
+        <input type="search" id="filter-search" placeholder="Search account_id (e.g. ACC-04134)" />
+        <select id="filter-tier">
+          <option value="all">All Risk Tiers</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+        <select id="filter-industry"><option value="all">All Industries</option></select>
+        <select id="filter-size"><option value="all">All Company Sizes</option></select>
+        <span class="pill num" id="filtered-count">—</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Account ID</th>
+              <th>Size</th>
+              <th>Industry</th>
+              <th>ARR (INR)</th>
+              <th>P(Churn)</th>
+              <th>Tier</th>
+              <th>Expected Value (INR)</th>
+              <th>Top Driver</th>
+              <th>Model Version</th>
+            </tr>
+          </thead>
+          <tbody id="ranked-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="account-drawer" class="card drawer">
+        <h2 id="drawer-title">Account Detail</h2>
+        <div id="drawer-body"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: MODEL SCORE DRIVERS -->
+    <section id="page-drivers" class="page">
+      <div class="banner">
+        <strong>Non-causal disclaimer:</strong> Drivers come from SHAP / model contributions on the
+        <strong>pre-calibration model score</strong>. They explain why the model scored an account
+        higher or lower and do <strong>not</strong> prove causation.
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Appearances in Top-3 Risk-Increasing Drivers (High-Risk Accounts)</h2>
+          <div class="kpi-sub" style="margin:-8px 0 12px">Count among Top-3 drivers pushing churn risk higher</div>
+          <div id="chart-drivers-high"></div>
+        </div>
+        <div class="card">
+          <h2>Most Frequent Top-3 Drivers (All Accounts, Both Directions)</h2>
+          <div class="kpi-sub" style="margin:-8px 0 12px">Includes both risk-increasing and risk-reducing contributions</div>
+          <div id="chart-drivers-all"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: ROI SIMULATOR -->
+    <section id="page-roi" class="page">
+      <div class="banner">
+        <strong>Right-tail over-prediction warning (<code>churn-v2</code>, Jun–Sep 2025 test set):</strong>
+        While overall monthly calibration is tight (&minus;1.85% to +0.91%), predicted churn
+        probabilities in the <strong>Top-100 accounts</strong> exceed actual churn rates by
+        <strong>+7.6 to +11.9 percentage points</strong> (2025-06: 27.9% vs 16.0%; 2025-07:
+        23.0% vs 14.0%; 2025-08: 23.1% vs 15.0%; 2025-09: 28.6% vs 21.0%). Treat top-capacity Net
+        EV as a <strong>likely optimistic estimate</strong>, not a guaranteed revenue forecast.
+      </div>
+
+      <div class="sliders-grid">
+        <div class="card">
+          <div class="slider-label">
+            <span>Save Rate <em>(Phase 1 Assumption)</em></span>
+            <span class="num" id="lbl-save-rate">25%</span>
+          </div>
+          <input type="range" id="slider-save-rate" min="0.05" max="0.60" step="0.05" value="0.25" />
+          <div class="kpi-sub">Replace with Phase 2 uplift estimate when validated</div>
+        </div>
+        <div class="card">
+          <div class="slider-label">
+            <span>Action Cost (INR / account)</span>
+            <span class="num" id="lbl-action-cost">&#8377;10,000</span>
+          </div>
+          <input type="range" id="slider-action-cost" min="1000" max="50000" step="1000" value="10000" />
+          <div class="kpi-sub">Direct offer + CSM time cost per contacted account</div>
+        </div>
+        <div class="card">
+          <div class="slider-label">
+            <span>Monthly Team Capacity</span>
+            <span class="num" id="lbl-capacity">200</span>
+          </div>
+          <input type="range" id="slider-capacity" min="25" max="500" step="25" value="200" />
+          <div class="kpi-sub">Maximum accounts CSM team can contact this month</div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Net Expected Value (Top Capacity)</div>
+          <div class="kpi-value num" id="roi-net-ev">—</div>
+          <div class="kpi-sub">Positive-EV accounts within capacity</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Accounts Targeted</div>
+          <div class="kpi-value num" id="roi-targeted">—</div>
+          <div class="kpi-sub" id="roi-positive-total">— positive-EV overall</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Total Campaign Cost</div>
+          <div class="kpi-value num" id="roi-cost">—</div>
+          <div class="kpi-sub">Targeted accounts &times; action cost</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Gross Expected ARR Saved</div>
+          <div class="kpi-value num" id="roi-gross">—</div>
+          <div class="kpi-sub">Likely optimistic estimate</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Cumulative Net Expected Value Curve (Ranked Descending by EV)</h2>
+        <svg id="roi-curve-svg" class="chart" viewBox="0 0 820 260" aria-label="Cumulative EV curve"></svg>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Honesty Statement: All data is <strong>synthetic</strong> (seed 42, PostgreSQL 18.4).
+    API &amp; dashboard read the exact same <code>serving.v_latest_account_scores</code> view.
+    Power BI Desktop (<code>.pbix</code>) spec lives in <code>dashboard/POWER_BI_SPEC.md</code>.
+  </footer>
+
+  <script id="dashboard-data" type="application/json">__PAYLOAD_JSON__</script>
+  <script>
+    const ROWS = JSON.parse(document.getElementById("dashboard-data").textContent);
+
+    function fmtINR(n) {
+      return "₹" + Math.round(n).toLocaleString("en-IN");
+    }
+    function fmtPct(n, d = 1) {
+      return (n * 100).toFixed(d) + "%";
+    }
+    const SIZE_LABELS = {
+      startup: "Startup",
+      smb: "SMB",
+      mid_market: "Mid-Market",
+      enterprise: "Enterprise",
+      unknown: "Unknown",
+    };
+    function fmtSize(raw) {
+      if (!raw) return "Unknown";
+      return SIZE_LABELS[raw] || raw.replaceAll("_", " ");
+    }
+    const FEATURE_LABELS = {
+      num__seat_utilization: "Seat Utilization",
+      num__late_invoices_90d: "Late Invoices (90d)",
+      num__open_tickets: "Open Support Tickets",
+      num__tickets_90d: "Support Tickets (90d)",
+      num__usage_ratio: "Usage Ratio (4w vs 8w)",
+      num__days_to_renewal: "Days to Renewal",
+      num__arr: "ARR",
+      num__account_age_days: "Account Age (Days)",
+      num__is_usage_history_complete: "Usage History Complete (91d+)",
+    };
+    function fmtFeature(raw) {
+      if (!raw) return "—";
+      if (FEATURE_LABELS[raw]) return FEATURE_LABELS[raw];
+      if (raw.startsWith("cat__company_size_")) {
+        return "Company Size: " + raw.replace("cat__company_size_", "").replaceAll("_", " ");
+      }
+      if (raw.startsWith("cat__industry_")) {
+        return "Industry: " + raw.replace("cat__industry_", "").replaceAll("_", " ");
+      }
+      return raw.replace(/^(num__|cat__)/, "").replaceAll("_", " ");
+    }
+
+    // Header pills
+    if (ROWS.length > 0) {
+      document.getElementById("pill-model").textContent = "Model: " + ROWS[0].model_version;
+      document.getElementById("pill-snap").textContent = "Snapshot: " + ROWS[0].snapshot_date;
+      document.getElementById("pill-count").textContent = "Accounts: " + ROWS.length.toLocaleString("en-IN");
+    }
+
+    // Tabs
+    document.querySelectorAll("nav.tabs button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("page-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function renderBars(containerId, items, formatter, colorClass = "") {
+      const el = document.getElementById(containerId);
+      const maxVal = Math.max(1, ...items.map((x) => x.value));
+      el.innerHTML = items.map((item) => {
+        const pct = Math.max(2, (item.value / maxVal) * 100);
+        const cls = item.cls || colorClass;
+        return `<div class="bar-row">
+          <div>${item.label}</div>
+          <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct.toFixed(1)}%"></div></div>
+          <div class="num" style="text-align:right;font-weight:600">${formatter(item.value)}</div>
+        </div>`;
+      }).join("");
+    }
+
+    // Page 1: Portfolio Overview
+    const highRows = ROWS.filter((r) => r.risk_tier === "High");
+    const totalArrRisk = ROWS.reduce((s, r) => s + r.churn_probability * r.arr, 0);
+    const top200Ev = ROWS.slice(0, 200).reduce((s, r) => s + (r.expected_value > 0 ? r.expected_value : 0), 0);
+    document.getElementById("kpi-total").textContent = ROWS.length.toLocaleString("en-IN");
+    document.getElementById("kpi-high").textContent = highRows.length.toLocaleString("en-IN");
+    document.getElementById("kpi-high-pct").textContent = fmtPct(highRows.length / Math.max(1, ROWS.length)) + " of portfolio";
+    document.getElementById("kpi-arr-risk").textContent = fmtINR(totalArrRisk);
+    document.getElementById("kpi-top200-ev").textContent = fmtINR(top200Ev);
+
+    function groupArrRisk(key) {
+      const map = new Map();
+      for (const r of ROWS) {
+        const k = r[key] || "unknown";
+        map.set(k, (map.get(k) || 0) + r.churn_probability * r.arr);
+      }
+      return Array.from(map.entries()).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
+    }
+    renderBars("chart-tier", groupArrRisk("risk_tier").map((x) => ({
+      ...x,
+      cls: x.label === "High" ? "high" : (x.label === "Medium" ? "med" : "low"),
+    })), fmtINR);
+    renderBars(
+      "chart-size",
+      groupArrRisk("company_size").map((x) => ({ ...x, label: fmtSize(x.label) })),
+      fmtINR
+    );
+    renderBars("chart-industry", groupArrRisk("industry"), fmtINR);
+
+    // Page 2: Ranked Account List
+    const industries = [...new Set(ROWS.map((r) => r.industry))].sort();
+    const sizes = [...new Set(ROWS.map((r) => r.company_size))].sort();
+    industries.forEach((v) => {
+      const o = document.createElement("option"); o.value = v; o.textContent = v;
+      document.getElementById("filter-industry").appendChild(o);
+    });
+    sizes.forEach((v) => {
+      const o = document.createElement("option"); o.value = v; o.textContent = fmtSize(v);
+      document.getElementById("filter-size").appendChild(o);
+    });
+
+    function renderRankedTable() {
+      const q = document.getElementById("filter-search").value.trim().toUpperCase();
+      const tier = document.getElementById("filter-tier").value;
+      const ind = document.getElementById("filter-industry").value;
+      const sz = document.getElementById("filter-size").value;
+
+      const filtered = ROWS.filter((r) =>
+        (!q || r.account_id.toUpperCase().includes(q)) &&
+        (tier === "all" || r.risk_tier === tier) &&
+        (ind === "all" || r.industry === ind) &&
+        (sz === "all" || r.company_size === sz)
+      );
+      document.getElementById("filtered-count").textContent =
+        `Showing ${Math.min(100, filtered.length)} of ${filtered.length.toLocaleString("en-IN")}`;
+
+      const tbody = document.getElementById("ranked-tbody");
+      tbody.innerHTML = filtered.slice(0, 100).map((r, idx) => {
+        const d1 = r.top_drivers && r.top_drivers[0] ? fmtFeature(r.top_drivers[0].feature) : "—";
+        return `<tr class="data-row" data-id="${r.account_id}">
+          <td class="num">${idx + 1}</td>
+          <td class="num"><strong>${r.account_id}</strong></td>
+          <td>${fmtSize(r.company_size)}</td>
+          <td>${r.industry}</td>
+          <td class="num">${fmtINR(r.arr)}</td>
+          <td class="num">${fmtPct(r.churn_probability, 2)}</td>
+          <td><span class="badge ${r.risk_tier}">${r.risk_tier}</span></td>
+          <td class="num"><strong>${fmtINR(r.expected_value)}</strong></td>
+          <td>${d1}</td>
+          <td><code>${r.model_version}</code></td>
+        </tr>`;
+      }).join("");
+
+      tbody.querySelectorAll("tr.data-row").forEach((tr) => {
+        tr.addEventListener("click", () => showAccountDrawer(tr.dataset.id));
+      });
+    }
+
+    function showAccountDrawer(accountId) {
+      const r = ROWS.find((x) => x.account_id === accountId);
+      if (!r) return;
+      document.getElementById("drawer-title").textContent =
+        `${r.account_id} — ${r.risk_tier} Risk (${fmtPct(r.churn_probability, 4)})` ;
+      const driversHtml = (r.top_drivers || []).map((d) =>
+        `<li><strong>${fmtFeature(d.feature)}</strong>: ` +
+        `<strong>${d.impact > 0 ? "+" : ""}${d.impact}</strong> ` +
+        `(${d.direction}) — <em>${d.note}</em></li>`
+      ).join("");
+      document.getElementById("drawer-body").innerHTML = `
+        <p style="margin:0 0 8px;font-size:13px">
+          ARR: <strong class="num">${fmtINR(r.arr)}</strong> ·
+          Expected Value: <strong class="num">${fmtINR(r.expected_value)}</strong> ·
+          Snapshot: <code>${r.snapshot_date}</code> ·
+          Model: <code>${r.model_version}</code> ·
+          API Check: <code>GET /accounts/${r.account_id}/risk</code>
+        </p>
+        <ul style="margin:6px 0 0;padding-left:20px;font-size:13px">${driversHtml}</ul>
+      `;
+      document.getElementById("account-drawer").classList.add("open");
+    }
+
+    ["filter-search", "filter-tier", "filter-industry", "filter-size"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderRankedTable);
+      document.getElementById(id).addEventListener("change", renderRankedTable);
+    });
+    renderRankedTable();
+
+    // Page 3: Model Score Drivers
+    function driverFreq(subset, riskOnly = false) {
+      const counts = new Map();
+      for (const r of subset) {
+        for (const d of (r.top_drivers || [])) {
+          if (riskOnly && d.direction !== "increases_risk") continue;
+          const key = fmtFeature(d.feature);
+          counts.set(key, (counts.get(key) || 0) + 1);
+        }
+      }
+      return Array.from(counts.entries())
+        .map(([label, value]) => ({ label, value }))
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 8);
+    }
+    renderBars("chart-drivers-high", driverFreq(highRows, true), (v) => v.toLocaleString("en-IN"), "high");
+    renderBars("chart-drivers-all", driverFreq(ROWS, false), (v) => v.toLocaleString("en-IN"));
+
+    // Page 4: ROI Simulator
+    function renderROI() {
+      const saveRate = parseFloat(document.getElementById("slider-save-rate").value);
+      const actionCost = parseFloat(document.getElementById("slider-action-cost").value);
+      const capacity = parseInt(document.getElementById("slider-capacity").value, 10);
+
+      document.getElementById("lbl-save-rate").textContent = Math.round(saveRate * 100) + "%";
+      document.getElementById("lbl-action-cost").textContent = fmtINR(actionCost);
+      document.getElementById("lbl-capacity").textContent = capacity;
+
+      const sim = ROWS.map((r) => ({
+        gross: r.churn_probability * r.arr * saveRate,
+        ev: r.churn_probability * r.arr * saveRate - actionCost,
+      })).sort((a, b) => b.ev - a.ev);
+
+      const totalPositive = sim.filter((x) => x.ev > 0).length;
+      const targeted = sim.slice(0, capacity).filter((x) => x.ev > 0);
+      const netEv = targeted.reduce((s, x) => s + x.ev, 0);
+      const grossSaved = targeted.reduce((s, x) => s + x.gross, 0);
+      const totalCost = targeted.length * actionCost;
+
+      document.getElementById("roi-net-ev").textContent = fmtINR(netEv);
+      document.getElementById("roi-targeted").textContent = targeted.length.toLocaleString("en-IN");
+      document.getElementById("roi-positive-total").textContent =
+        `${totalPositive.toLocaleString("en-IN")} positive-EV accounts overall`;
+      document.getElementById("roi-cost").textContent = fmtINR(totalCost);
+      document.getElementById("roi-gross").textContent = fmtINR(grossSaved);
+
+      // Draw SVG cumulative Net EV curve up to min(600, ROWS.length)
+      const maxX = Math.min(600, sim.length);
+      let cum = 0;
+      const pts = [];
+      let minY = 0, maxY = 1;
+      for (let i = 0; i < maxX; i++) {
+        cum += sim[i].ev;
+        pts.push({ x: i + 1, y: cum });
+        if (cum < minY) minY = cum;
+        if (cum > maxY) maxY = cum;
+      }
+      const W = 820, H = 260, padL = 78, padR = 24, padT = 18, padB = 34;
+      const sx = (x) => padL + (x / maxX) * (W - padL - padR);
+      const sy = (y) => padT + (1 - (y - minY) / Math.max(1, maxY - minY)) * (H - padT - padB);
+
+      const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(" ");
+      const capX = sx(Math.min(capacity, maxX)).toFixed(1);
+      const zeroY = sy(0).toFixed(1);
+
+      document.getElementById("roi-curve-svg").innerHTML = `
+        <line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="#94a3b8" stroke-dasharray="4 4" />
+        <line x1="${capX}" y1="${padT}" x2="${capX}" y2="${H - padB}" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4" />
+        <path d="${pathD}" fill="none" stroke="#1d4ed8" stroke-width="2.5" />
+        <text x="${capX}" y="${padT + 12}" dx="6" fill="#b45309" font-size="11.5" font-weight="700">Capacity: ${capacity}</text>
+        <text x="${padL - 8}" y="${sy(maxY) + 4}" text-anchor="end" fill="#475569" font-size="11">${fmtINR(maxY)}</text>
+        <text x="${padL - 8}" y="${zeroY + 4}" text-anchor="end" fill="#475569" font-size="11">&#8377;0</text>
+        <text x="${(padL + W - padR) / 2}" y="${H - 8}" text-anchor="middle" fill="#475569" font-size="11.5">Accounts Contacted (Ranked Descending by EV)</text>
+      `;
+    }
+
+    ["slider-save-rate", "slider-action-cost", "slider-capacity"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderROI);
+    });
+    renderROI();
+  </script>
+</body>
+</html>

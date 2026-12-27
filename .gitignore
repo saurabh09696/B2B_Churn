@@ -1,0 +1,49 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+dbt/profiles.yml
+profiles.yml
+
+# MLflow local tracking
+mlflow.db
+mlflow.db-*
+mlartifacts/
+mlruns/
+
+# Generated data & artifacts
+data/raw/
+*.csv
+*.parquet
+artifacts/*
+!artifacts/.gitkeep
+dashboard/dashboard.html
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Power BI temp files
+*.pbix.tmp
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

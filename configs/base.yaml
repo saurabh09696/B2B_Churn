@@ -1,0 +1,73 @@
+# Centralized non-secret configuration for B2B Churn & Retention Analytics.
+# Secrets (DB_PASSWORD, etc.) live ONLY in .env / environment variables.
+
+project:
+  name: b2b-churn
+  version: "0.1.0"
+  random_seed: 42
+  data_is_synthetic: true
+
+database:
+  schemas:
+    raw: raw
+    staging: staging
+    marts: marts
+    serving: serving
+    sim_hidden: sim_hidden  # STRICTLY isolated from dbt, modeling, and API
+
+generator:
+  start_date: "2024-01-01"
+  end_date: "2025-12-31"
+  scales:
+    thin: 500     # Fast dev / M0-M3 / CI
+    full: 5000    # Full benchmark / M4+
+  target_churn_rate_min: 0.05
+  target_churn_rate_max: 0.10
+  missing_industry_rate: 0.05
+
+features:
+  snapshot_start: "2024-03-01"
+  snapshot_end: "2025-09-01"
+  horizon_days: 90
+  min_history_days_for_usage_ratio: 91
+
+splits:
+  # Date gaps prevent training/calibration label windows from overlapping the next split's labels.
+  train:
+    start: "2024-03-31"
+    end: "2024-11-30"
+  validation:
+    start: "2025-02-28"
+    end: "2025-02-28"
+  calibration:
+    start: "2025-03-31"
+    end: "2025-03-31"
+  test:
+    start: "2025-06-30"
+    end: "2025-09-30"
+
+decision:
+  # In Phase 1, save_rate is an explicit ASSUMPTION (validated in Phase 2).
+  save_rate_assumption: 0.25
+  save_rate_is_assumption: true
+  action_cost_inr: 10000
+  monthly_capacity: 200
+  currency: "INR"
+
+modeling:
+  # Numeric selection rule evaluated on UNCALIBRATED Validation (Feb 2025) ONLY.
+  # Calibration (Mar 2025) is applied ONLY to the winning model afterwards.
+  # No class weights and no resampling are used.
+  # Keep simpler Logistic Regression unless BOTH conditions hold for XGBoost:
+  #   1) xgb_pr_auc - lr_pr_auc >= min_pr_auc_gain
+  #   2) xgb_brier  - lr_brier  <= max_brier_degradation
+  min_pr_auc_gain: 0.01
+  max_brier_degradation: 0.0
+  top_k: 100
+
+experiment:
+  baseline_churn_rate: 0.30
+  target_churn_rate: 0.20
+  alpha: 0.05
+  power: 0.80
+  offer_name: "90_day_retention_discount_15pct"

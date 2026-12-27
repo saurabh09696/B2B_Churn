@@ -1,0 +1,117 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Operational synthetic B2B SaaS source tables (zero hidden variables).
+    tables:
+      - name: accounts
+        description: One row per company.
+        columns:
+          - name: account_id
+            data_tests: [unique, not_null]
+          - name: industry
+            description: Nullable (~5% realistic CRM missingness defect).
+          - name: company_size
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ['startup', 'smb', 'mid_market', 'enterprise']
+          - name: signup_date
+            data_tests: [not_null]
+
+      - name: users
+        description: One row per seat user.
+        columns:
+          - name: user_id
+            data_tests: [unique, not_null]
+          - name: account_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('raw', 'accounts')
+                    field: account_id
+          - name: created_at
+            data_tests: [not_null]
+
+      - name: subscriptions
+        description: One row per subscription period (plan changes close end_date without setting cancelled_at).
+        columns:
+          - name: subscription_id
+            data_tests: [unique, not_null]
+          - name: account_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('raw', 'accounts')
+                    field: account_id
+          - name: plan
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ['starter', 'growth', 'pro', 'enterprise']
+          - name: seats
+            data_tests: [not_null]
+          - name: mrr
+            data_tests: [not_null]
+          - name: start_date
+            data_tests: [not_null]
+          - name: renewal_date
+            data_tests: [not_null]
+
+      - name: billing
+        description: One row per invoice.
+        columns:
+          - name: invoice_id
+            data_tests: [unique, not_null]
+          - name: account_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('raw', 'accounts')
+                    field: account_id
+          - name: due_date
+            data_tests: [not_null]
+          - name: amount
+            data_tests: [not_null]
+
+      - name: usage_weekly
+        description: One row per user per Monday week_start.
+        columns:
+          - name: user_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('raw', 'users')
+                    field: user_id
+          - name: week_start
+            data_tests: [not_null]
+          - name: events
+            data_tests: [not_null]
+
+      - name: support_tickets
+        description: One row per support ticket.
+        columns:
+          - name: ticket_id
+            data_tests: [unique, not_null]
+          - name: account_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('raw', 'accounts')
+                    field: account_id
+          - name: opened_at
+            data_tests: [not_null]
+          - name: priority
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ['low', 'medium', 'high', 'urgent']

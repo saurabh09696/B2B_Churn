@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: dim_accounts
+    description: One row per account for Power BI joins and portfolio overview.
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: company_size
+        data_tests: [not_null]
+      - name: industry
+        data_tests: [not_null]
+
+  - name: fct_account_monthly_features
+    description: Point-in-time feature table (1 row per active account per month-end snapshot).
+    columns:
+      - name: account_id
+        data_tests: [not_null]
+      - name: snapshot_date
+        data_tests: [not_null]
+      - name: account_age_days
+        data_tests: [not_null]
+      - name: is_usage_history_complete
+        data_tests: [not_null]
+      - name: arr
+        data_tests: [not_null]
+      - name: seat_utilization
+        data_tests: [not_null]
+      - name: late_invoices_90d
+        data_tests: [not_null]
+      - name: tickets_90d
+        data_tests: [not_null]
+      - name: open_tickets
+        data_tests: [not_null]
+      - name: churned_next_90d
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
