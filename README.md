@@ -13,7 +13,7 @@ Reproducible, batch-scored B2B SaaS churn prediction, expected-value account ran
 - [x] **M4 Model** — Uncalibrated Validation dual rule (`PR-AUC` + `Brier`), winner-only calibration, XGBoost 3.5.0 + SHAP 0.54.1, MLflow SQLite tracking, `churn-v2` live PG 18 run (`test_report.md` + plots + `model_card.md`)
 - [x] **M5 Delivery** — Expected-value ranking, FastAPI (`api/{schemas,repository,main}.py`), **current interactive 4-page HTML dashboard** (`dashboard/build_dashboard.py` → `dashboard/dashboard.html`), live API == HTML dashboard parity (`38/38` pytest PASS, 0 skipped). **Power BI Desktop `.pbix`: planned** *(spec ready in [POWER_BI_SPEC.md](dashboard/POWER_BI_SPEC.md); to be built after the project is complete)*
 - [x] **M6 Engineering** — GitHub Actions CI ([ci.yml](.github/workflows/ci.yml)), [architecture.md](docs/architecture.md), [data_dictionary.md](docs/data_dictionary.md), final README
-- [ ] **M7 Experiment (Phase 2)** — Power analysis, randomized retention offer simulation, A/B test CI, EconML `TLearner`, Qini curve
+- [x] **M7 Experiment (Phase 2)** — Power analysis on actual eligible churn rate (`13.52%`, underpowered for 33% drop), unbiased simulated A/B test (`flip_p = min(1, abs(d)/actual_p0)`), EconML `TLearner`, held-out Qini `+1.5001` (95% bootstrap CI `[-2.1763, +5.2675]`; constant avg RMSE `0.03211` beats `TLearner` `0.06036`)
 
 ## Verified Full-Scale Results (`churn-v2`, PostgreSQL 18.4, Seed `42`)
 
@@ -48,12 +48,15 @@ $env:PYTHONPATH = "src;."
 ## Model Results Charts (`churn-v2`, Synthetic Data)
 
 - [docs/test_report.md](docs/test_report.md) — Validation comparison, untouched Test aggregate, and per-month breakdown
+- [docs/phase2_report.md](docs/phase2_report.md) — Phase 2 simulated A/B test, unbiased Monte Carlo check, Qini bootstrap CI, and honest limits
 - [docs/calibration_curve.png](docs/calibration_curve.png) — Calibration reliability curve (Test, `Jun–Sep 2025`)
 - [docs/pr_curve.png](docs/pr_curve.png) — Precision-Recall curve vs. base churn rate
-- [docs/screenshots/](docs/screenshots/) — Folder for dashboard screenshots
+- [docs/qini_curve.png](docs/qini_curve.png) — Held-out Qini curve (**simulated outcomes**)
+- [docs/screenshots/](docs/screenshots/) — Folder for dashboard screenshots *(add PNGs here when captured)*
 
 ![Calibration Curve](docs/calibration_curve.png)
 ![Precision-Recall Curve](docs/pr_curve.png)
+![Qini Curve (Simulated Outcomes)](docs/qini_curve.png)
 
 ## Documentation Map
 
@@ -61,6 +64,7 @@ $env:PYTHONPATH = "src;."
 - [docs/data_dictionary.md](docs/data_dictionary.md) — Column-level reference for `raw`, `marts`, `serving`, `sim_hidden`
 - [docs/model_card.md](docs/model_card.md) — Purpose, splits (incl. 59-day val/cal overlap note), leak audit, limits
 - [docs/test_report.md](docs/test_report.md) — Saved model comparison & per-month test metrics (`churn-v2`)
+- [docs/phase2_report.md](docs/phase2_report.md) — Phase 2 simulated experiment & uplift evaluation report
 - [dashboard/POWER_BI_SPEC.md](dashboard/POWER_BI_SPEC.md) — **Planned** Power BI Desktop `.pbix` setup, DAX measures, ROI Simulator & warning banner
 - [docs/decisions/0001-tech-stack-and-schemas.md](docs/decisions/0001-tech-stack-and-schemas.md) — ADR 0001
 

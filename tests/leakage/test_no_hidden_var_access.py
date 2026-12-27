@@ -20,10 +20,11 @@ FORBIDDEN_TERMS = (
 )
 
 # Files explicitly allowed to mention schema/column names (config declarations,
-# forbidden-column blocklists, or Phase 2 audit evaluation).
+# forbidden-column blocklists, Phase 2 ground-truth writer, or Phase 2 audit evaluation).
 EXEMPT_RELATIVE_PATHS = {
     Path("src/churn/settings.py"),
     Path("src/churn/features.py"),
+    Path("src/churn/experiment.py"),
     Path("src/churn/uplift.py"),
 }
 
